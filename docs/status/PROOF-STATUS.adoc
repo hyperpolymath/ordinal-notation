@@ -19,6 +19,14 @@ nothing here is an active climb.
 `PWG-3`, 0 `PWG-2i`, 0 `PWG-2ii`, 0 `PWG-1`, 4 `ungraded` (ON-7, ON-12,
 ON-13 and ON-17, all `open`). No Rocq or Lean leg exists.
 
+Rust verifiers (PROOF-POLICY §1.2): the only Rust in this repository is four
+maintenance scripts under `scripts/` (`edict-run.rs`,
+`merge-actions-lock.rs`, `prune-dependabot-ecosystems.rs`,
+`strip-instruction-blocks.rs`), which come from the repository template and
+implement none of the ordinal theory. No Creusot (Pearlite contracts) or
+Verus obligation is planned for them, and neither verifier has been run on
+them. This is not a pass: nothing here claims their correctness.
+
 The receipt is
 link:../../verification/receipts/ordinal-notation-proofs_praxis.deed[`verification/receipts/ordinal-notation-proofs_praxis.deed`]
 (PROOF-POLICY §8.5.1). It describes source commit `de05422` and the `agda`
