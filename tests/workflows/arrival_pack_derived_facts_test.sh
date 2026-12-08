@@ -255,6 +255,14 @@ equal "a quoted list is read as its items by --list"   "$(bash "$READER" --list 
 equal "and by --kv, one line per item, never the quote" "$(bash "$READER" --kv "$D" '' | grep -E '^(example|quoted)	' | tr '\t\n' '=,')" 'example=agentic,quoted=neurosym,'
 equal "a quoted list is no scalar, as an unquoted one is not" "$(rc=0; bash "$READER" "$D" '' quoted >/dev/null || rc=$?; echo "$rc")" 1
 equal "a real clause after the fields is still found" "$(has "$D" maturity)" 0
+cat > "$T/kv.deed" <<'EOF'
+(repo-deed :scalar "one\ntwo" :items ("one\ttwo" "literal\\n"))
+EOF
+equal "--kv escapes scalar and list delimiters and literal backslashes" \
+  "$(bash "$READER" --kv "$T/kv.deed" '')" \
+  $'scalar\tone\\ntwo\nitems\tone\\ttwo\nitems\tliteral\\\\n'
+equal "plain scalar reading keeps decoded newlines" \
+  "$(bash "$READER" "$T/kv.deed" '' scalar)" $'one\ntwo'
 OUT="$(render "$T")" || { fail "list-value tree renders"; OUT=""; }
 contains "the pack reports (agentic) and (neurosym) as absent" "$OUT" 'Not yet in its deed: `(agentic)`; `(neurosym)`; `(playbook)`.'
 lacks "the pack prints no AGENTIC constraints for a list value" "$OUT" 'fail-closed; evidence-per-step'

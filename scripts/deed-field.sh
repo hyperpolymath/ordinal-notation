@@ -17,6 +17,9 @@
 #   deed-field.sh --kv DEED PATH          every top-level :KEY of the clause in ONE pass, as
 #                                         KEY<TAB>item lines (a list prints one line per item,
 #                                         a scalar one line, as --list / the plain form would).
+#                                         Split at the first tab, then decode the value from
+#                                         left to right: \\ is a backslash, \t a tab, \n a
+#                                         newline and \r a carriage return.
 #                                         For a gate that needs several fields: each separate
 #                                         call re-tokenises the whole deed.
 #   deed-field.sh --has DEED PATH         exit 0 iff the clause exists
@@ -161,6 +164,19 @@ function show(x) {
   if (x == "#f") return "false"
   return x
 }
+# Encode one decoded value for a single tab-separated record.
+function record_value(token,   x, result, i, ch) {
+  x = show(token); result = ""
+  for (i = 1; i <= length(x); i++) {
+    ch = substr(x, i, 1)
+    if (ch == "\\") result = result "\\\\"
+    else if (ch == "\t") result = result "\\t"
+    else if (ch == "\n") result = result "\\n"
+    else if (ch == "\r") result = result "\\r"
+    else result = result ch
+  }
+  return result
+}
 END {
   o = 0
   for (t = 1; t <= nt; t++)
@@ -187,11 +203,11 @@ END {
         for (u = vt + 1; u < le; u++) {
           if (tok[u] == "(") ld++
           else if (tok[u] == ")") ld--
-          else if (ld == 0) print k "\t" show(tok[u])
+          else if (ld == 0) print k "\t" record_value(tok[u])
         }
       } else if (nx != ")" && nx != "") {
         if (nx ~ /^A#[a-z0-9]+$/ && substr(tok[vt + 1], 1, 1) == "S") nx = tok[vt + 1]
-        print k "\t" show(nx)
+        print k "\t" record_value(nx)
       }
     }
     exit 0
