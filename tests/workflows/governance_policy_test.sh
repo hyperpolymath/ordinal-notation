@@ -118,7 +118,7 @@ const adding = section(guide, "== Adding new proofs");
 for (const [name, text] of [["arrival guidance", arrival], ["proof guide", guide]]) {
   assert.match(text, /`3-practice\/PROOF-POLICY\.adoc`/,
     `${name} must name the normative proof policy`);
-  assert.match(text, /`hyperpolymath\/standards`/,
+  assert.match(text, /`metadatastician\/standards`/,
     `${name} must identify the policy's authoritative repository`);
 }
 assert.match(arrival, /`verification\/proofs\/README\.adoc`/);
